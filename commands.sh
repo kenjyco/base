@@ -1869,6 +1869,52 @@ cat-with-titles-html() {
     done
 }
 
+if type rg &>/dev/null; then
+    # Pass readable, non-ignored files to cat-with-titles.
+    # Use --list to preview filenames without reading their contents.
+    cat-with-titles--no-gitignore() {
+        if [[ ! -f .gitignore ]]; then
+            echo "cat-with-titles--no-gitignore: .gitignore required in current directory" >&2
+            return 2
+        fi
+
+        local file_path encoding
+        local -a source_files
+        source_files=()
+
+        while IFS= read -r -d '' file_path; do
+            [[ -f "$file_path" ]] || continue
+
+            encoding=$(command file -b --mime-encoding "$file_path") || return 1
+
+            case "$encoding" in
+                binary|unknown-8bit|utf-16*|utf-32*)
+                    continue
+                    ;;
+            esac
+
+            source_files+=("$file_path")
+        done < <(
+            command rg --files --hidden --no-require-git --null \
+                -g '!.git' -g '!.git/**'
+        )
+
+        if [[ ${1:-} == --list ]]; then
+            for file_path in "${source_files[@]}"; do
+                echo "$file_path"
+            done
+            return 0
+        fi
+
+        if ((${#source_files[@]} == 0)); then
+            echo "cat-with-titles--no-gitignore: no readable files found" >&2
+            return 0
+        fi
+
+        cat-with-titles "${source_files[@]}"
+    }
+fi
+
 head-with-titles() {
     num_lines=30
     [[ "$1" =~ ^[0-9]+$ ]] && num_lines="$1" && shift
@@ -3565,6 +3611,19 @@ if type tree &>/dev/null; then
     ta() {
         t -a -I '.git' $@
     }
+
+    if type rg &>/dev/null; then
+        tree-no-gitignore() {
+            if [[ ! -f .gitignore ]]; then
+                echo "tree-no-gitignore: run from a directory containing .gitignore" >&2
+                return 2
+            fi
+
+            command rg --files --hidden --no-require-git \
+                -g '!.git' -g '!.git/**' |
+                command tree -a --fromfile "$@" .
+        }
+    fi
 fi
 
 #################### urxvt ####################
