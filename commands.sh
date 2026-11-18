@@ -693,6 +693,12 @@ pi-install() {
     fi
 }
 
+if type pi &>/dev/null; then
+    pi-update() {
+        pi update && pi update --models && pi update --extensions
+    }
+fi
+
 codex-install() {
     if type codex &>/dev/null; then
         echo -e "\nUpdating OpenAI Codex CLI using its official update command..."
@@ -1033,7 +1039,6 @@ uv-install() {
 
     "$HOME/.local/bin/uv" --version
 }
-
 
 bun-install() {
     unset yn
