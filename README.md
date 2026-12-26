@@ -871,6 +871,11 @@ Advanced terminal management, recording, and desktop environment control. Many f
   - `session`: Session name (optional)
 - [function] **`Tmux-join <session>`** - Join existing tmux session
   - `session`: Session name to join
+- [function] **`tmux-list-history`** - List all panes with IDs, active status, history usage/limits and current commands
+- [function] **`tmux-history <target-pane>`** - Print retained pane history with wrapped lines joined
+  - `target-pane`: Window (`work:1`), pane (`work:1.0`) or pane ID (`%42`)
+- [function] **`tmux-window-history <target-window>`** - Print all pane histories with section headers
+  - `target-window`: Session and window (e.g., `work:1`)
 
 ### Display and Desktop Control
 *Available only in X11 environments with appropriate tools (linux only)*
