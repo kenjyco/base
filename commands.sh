@@ -3595,6 +3595,39 @@ if type tmux &>/dev/null; then
         fi
         tmux -2 attach-session -t $session_name
     }
+
+    tmux-list-history() {
+        tmux list-panes -a \
+            -F '#{session_name}:#{window_index}.#{pane_index}  #{pane_id}  active=#{pane_active}  #{history_size}/#{history_limit}  #{pane_current_command}'
+    }
+
+    tmux-history() {
+        if [[ $# -ne 1 || -z ${1-} ]]; then
+            echo "usage: tmux-history target-pane" >&2
+            return 2
+        fi
+
+        tmux capture-pane -t "$1" -p -J -S -
+    }
+
+    tmux-window-history() {
+        local pane_id panes
+
+        if [[ $# -ne 1 || -z ${1-} ]]; then
+            echo "usage: tmux-window-history target-window" >&2
+            return 2
+        fi
+
+        panes=$(tmux list-panes -t "$1" -F '#{pane_id}') || return 1
+
+        printf '%s\n' "$panes" | while IFS= read -r pane_id; do
+            printf '\n\n========================================\n'
+            tmux display-message -p -t "$pane_id" \
+                '== [#{session_name}:#{window_index}.#{pane_index} | #{pane_id} | #{pane_current_command}] ==' || return 1
+            printf '========================================\n\n'
+            tmux-history "$pane_id" || return 1
+        done
+    }
 fi
 
 #################### tree ####################
